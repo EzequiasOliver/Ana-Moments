@@ -1,0 +1,145 @@
+/* Reset */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* Corpo da página */
+body {
+  height: 100vh;
+  font-family: 'Poppins', sans-serif;
+  background: radial-gradient(circle at bottom right, #6128a1, #1a002c 80%);
+  color: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Fundo de estrelas */
+#stars {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+
+/* Conteúdo central */
+.content {
+  position: relative;
+  z-index: 1;
+  max-width: 90%;
+}
+
+/* Títulos com brilho */
+h1 {
+  font-family: 'Dancing Script', cursive;
+  font-size: 16px;
+  font-weight: 400;
+  margin-bottom: 10px;
+  color: #f6d0ff;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  text-shadow:
+    0 0 10px #ffb3ff,
+    0 0 20px #e05cff,
+    0 0 40px #b300ff,
+    0 0 80px #a000ff,
+    0 0 120px #7000ff,
+    0 0 200px #5000ff;
+  animation: glow 2.5s ease-in-out infinite alternate, flicker 3s infinite;
+}
+
+/* Animações */
+@keyframes glow {
+  0% { text-shadow: 0 0 8px #ffb3ff, 0 0 16px #e05cff, 0 0 32px #b300ff; }
+  100% { text-shadow: 0 0 15px #ffd4ff, 0 0 30px #f780ff, 0 0 60px #d000ff; }
+}
+
+@keyframes flicker {
+  0%,19%,21%,23%,25%,54%,56%,100% { opacity: 1; }
+  20%,24%,55% { opacity: 0.6; }
+}
+
+.fade-in {
+  opacity: 0;
+  transform: translateY(20px);
+  animation: fadeIn 2s forwards;
+}
+
+.fade-in.delay {
+  animation-delay: 1.5s;
+}
+
+@keyframes fadeIn {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Botões */
+.button-container {
+  margin-top: 40px;
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+}
+
+.button {
+  background: linear-gradient(135deg, #ff80dc, #b24fff);
+  border: none;
+  padding: 12px 30px;
+  border-radius: 30px;
+  color: white;
+  font-size: 1em;
+  cursor: pointer;
+  transition: 0.3s ease;
+  box-shadow: 0 0 15px rgba(255, 150, 255, 0.3);
+}
+
+.button:hover {
+  transform: scale(1.1);
+  box-shadow: 0 0 25px rgba(255, 160, 255, 0.5);
+}
+
+/* --- Correção das imagens flutuantes --- */
+img {
+  position: absolute;
+  border-radius: 10px;
+  width: 110px;        /* tamanho padrão das imagens */
+  height: 110px;
+  object-fit: cover;   /* preenche sem deformar */
+  object-position: center; /* centraliza o corte */
+  box-shadow: 0 0 15px rgba(255, 200, 255, 0.3);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* Efeito suave ao passar o mouse */
+img:hover {
+  transform: scale(1.1);
+  box-shadow: 0 0 25px rgba(255, 200, 255, 0.6);
+}
+
+/* Caso alguma imagem precise mostrar tudo (sem cortar nada),
+   adicione a classe "contain" nela no HTML:
+   <img src="..." class="contain"> */
+.contain {
+  object-fit: contain;
+  background-color: rgba(255,255,255,0.05);
+}
+/* Fundo animado do canvas */
+#stars {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1; /* fica atrás de tudo */
+  background: radial-gradient(circle at bottom right, #6128a1, #1a002c 80%);
+}
