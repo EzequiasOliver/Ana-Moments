@@ -275,32 +275,21 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // =====================================
-  // BOTÃO SIM - SURPRESA
-  // =====================================
+// BOTÃO SIM - SURPRESA
+// =====================================
 
-  const sim = document.getElementById('sim');
+const sim = document.getElementById('sim');
 
-  if (sim) {
+if (sim) {
+  sim.addEventListener('click', (event) => {
+    event.preventDefault();
 
-    sim.addEventListener('click', () => {
-
-      const canvaLink = 'https://canva.link/wv0ewt6yonkqygi;'
-      
-      const opened = window.open(
-        canvaLink,
-        '_blank',
-        'noopener,noreferrer'
-      );
-
-      // Alternativa caso o navegador bloqueie a nova aba.
-      if (!opened) {
-        window.location.href = canvaLink;
-      }
-
-    });
-
-  }
-
+    window.open(
+      'https://canva.link/wv0ewt6yonkqygi',
+      '_blank'
+    );
+  });
+}
   // =====================================
   // INICIAR TUDO
   // =====================================
