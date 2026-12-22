@@ -26,9 +26,7 @@ document.addEventListener('DOMContentLoaded', () => {
     'Img10.jpg'
   ];
 
-  const reducedMotion = window.matchMedia(
-    '(prefers-reduced-motion: reduce)'
-  ).matches;
+  const reducedMotion = false;
 
   // =====================================
   // TAMANHO DA TELA
@@ -286,7 +284,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     sim.addEventListener('click', () => {
 
-      const canvaLink = 'https://canva.link/wv0ewt6yonkqygi';
+      const canvaLink = 'https://canva.link/wv0ewt6yonkqy1gi';
       
       const opened = window.open(
         canvaLink,
