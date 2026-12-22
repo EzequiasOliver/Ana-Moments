@@ -1,338 +1,320 @@
 
-/* RESET */
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
+document.addEventListener('DOMContentLoaded', () => {
 
-:root {
-  --purple: #b24fff;
-  --pink: #ff80dc;
-  --light: #f6d0ff;
-}
+  // =====================================
+  // CONFIGURAÇÕES
+  // =====================================
 
-/* BODY */
-body {
-  min-height: 100vh;
-  min-height: 100svh;
-  width: 100%;
-  font-family: 'Poppins', sans-serif;
-  color: white;
+  const canvas = document.getElementById('stars');
+  const ctx = canvas.getContext('2d');
 
-  background:
-    radial-gradient(
-      circle at 50% 100%,
-      #6128a1 0%,
-      #31004f 45%,
-      #1a002c 100%
+  let width = 0;
+  let height = 0;
+  let stars = [];
+  let photos = [];
+
+  const imageSources = [
+    'Img1.jpg',
+    'Img2.jpg',
+    'Img3.jpg',
+    'Img4.jpg',
+    'Img5.jpg',
+    'Img6.jpg',
+    'Img7.jpg',
+    'Img8.jpg',
+    'Img9.jpg',
+    'Img10.jpg'
+  ];
+
+  const reducedMotion = window.matchMedia(
+    '(prefers-reduced-motion: reduce)'
+  ).matches;
+
+  // =====================================
+  // TAMANHO DA TELA
+  // =====================================
+
+  function resize() {
+    width = window.innerWidth;
+    height = window.innerHeight;
+
+    canvas.width = width;
+    canvas.height = height;
+
+    const amount = Math.min(
+      140,
+      Math.max(55, Math.floor(width / 7))
     );
 
-  display: flex;
-  align-items: center;
-  justify-content: center;
+    stars = Array.from({ length: amount }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      size: Math.random() * 1.8 + 0.3,
+      speed: Math.random() * 0.35 + 0.08,
+      alpha: Math.random()
+    }));
+  }
 
-  text-align: center;
-  overflow: hidden;
-  position: relative;
-  padding: 25px 18px;
-}
+  window.addEventListener('resize', resize);
+  resize();
 
-/* CANVAS */
-#stars {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 0;
-  pointer-events: none;
-}
+  // =====================================
+  // CARREGAR FOTOGRAFIAS
+  // =====================================
 
-/* CONTENT */
-.content {
-  position: relative;
-  z-index: 2;
-  width: 100%;
-  max-width: 650px;
-  margin: auto;
-}
+  function loadImage(src) {
+    return new Promise(resolve => {
+      const img = new Image();
 
-/* DECORATION */
-.decoration {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 4px;
-  color: #e9b8ff;
-  margin-bottom: 20px;
-  text-shadow: 0 0 15px #d45aff;
-}
+      img.onload = () => resolve(img);
+      img.onerror = () => {
+        console.warn('Não foi possível carregar:', src);
+        resolve(null);
+      };
 
-/* TITLE */
-h1 {
-  font-family: 'Dancing Script', cursive;
-  font-size: clamp(42px, 9vw, 72px);
-  font-weight: 600;
-  line-height: 1.15;
-  color: #fff1ff;
+      img.src = src;
+    });
+  }
 
-  text-shadow:
-    0 0 10px #ffb3ff,
-    0 0 25px #e05cff,
-    0 0 50px #b300ff;
+  function preparePhotos(images) {
+    images.filter(Boolean).forEach(img => {
 
-  animation: glow 3s ease-in-out infinite alternate;
-}
+      const size = Math.min(
+        window.innerWidth < 600 ? 85 : 125,
+        75 + Math.random() * 45
+      );
 
-h1 span {
-  display: block;
-  color: #ffb8f1;
-}
+      photos.push({
+        img,
+        x: Math.random() * Math.max(width - size, 1),
+        y: Math.random() * height * 2,
+        size,
+        speed: 0.18 + Math.random() * 0.35,
+        opacity: 0.24 + Math.random() * 0.13
+      });
 
-/* DIVIDER */
-.divider {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 15px;
-  margin: 24px auto;
-  color: #ffb8f1;
-  font-size: 20px;
-}
+    });
+  }
 
-.divider span {
-  width: 65px;
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    #e879ff,
-    transparent
-  );
-}
+  // =====================================
+  // DESENHAR ESTRELAS
+  // =====================================
 
-/* MESSAGE */
-.message {
-  max-width: 540px;
-  margin: 0 auto;
-  padding: 0 8px;
+  function drawStars() {
 
-  font-size: clamp(13px, 3.5vw, 16px);
-  line-height: 1.9;
-  font-weight: 400;
-  color: #f1defb;
-}
+    const gradient = ctx.createLinearGradient(
+      0, 0, width, height
+    );
 
-/* SUBTITLE */
-h2 {
-  font-size: clamp(17px, 4vw, 21px);
-  font-weight: 500;
-  margin-top: 35px;
-  color: #ffe0ff;
-  text-shadow: 0 0 15px #c54aff;
-}
+    gradient.addColorStop(0, '#3a006a');
+    gradient.addColorStop(1, '#140028');
 
-.subtitle {
-  font-size: 13px;
-  color: #d8b9e8;
-  margin-top: 8px;
-}
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, width, height);
 
-/* BUTTONS */
-.button-container {
-  margin-top: 30px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 20px;
-  min-height: 55px;
-  position: relative;
-}
+    for (const star of stars) {
 
-.button {
-  border: none;
-  outline: none;
-  padding: 13px 32px;
-  border-radius: 50px;
+      star.alpha = reducedMotion
+        ? 0.8
+        : 0.25 + 0.75 *
+          Math.abs(Math.sin(Date.now() * 0.001 + star.x));
 
-  font-family: 'Poppins', sans-serif;
-  font-size: 15px;
-  font-weight: 600;
+      ctx.beginPath();
 
-  color: white;
-  cursor: pointer;
-  touch-action: manipulation;
+      ctx.arc(
+        star.x,
+        star.y,
+        star.size,
+        0,
+        Math.PI * 2
+      );
 
-  transition:
-    transform 0.25s ease,
-    box-shadow 0.25s ease;
-}
+      ctx.fillStyle =
+        `rgba(255,255,255,${star.alpha})`;
 
-.button:focus-visible {
-  outline: 2px solid white;
-  outline-offset: 4px;
-}
+      ctx.shadowBlur = 8;
+      ctx.shadowColor = '#e9b8ff';
 
-/* YES */
-.yes {
-  background: linear-gradient(135deg, #ff80dc, #a832e8);
-  box-shadow: 0 0 20px rgba(218, 94, 255, 0.4);
-}
+      ctx.fill();
 
-.yes:hover {
-  transform: scale(1.09);
-  box-shadow: 0 0 30px rgba(255, 128, 220, 0.7);
-}
+      ctx.shadowBlur = 0;
 
+      if (!reducedMotion) {
+        star.y -= star.speed;
 
-// =====================================
-// BOTÃO NÃO - VERSÃO CORRIGIDA
-// =====================================
-
-const nao = document.getElementById('nao');
-
-function moveNoButton() {
-  if (!nao) return;
-
-  const margin = 15;
-
-  const buttonWidth = nao.offsetWidth;
-  const buttonHeight = nao.offsetHeight;
-
-  const maxX = Math.max(
-    margin,
-    window.innerWidth - buttonWidth - margin
-  );
-
-  const maxY = Math.max(
-    margin,
-    window.innerHeight - buttonHeight - margin
-  );
-
-  const x = margin + Math.random() * (maxX - margin);
-  const y = margin + Math.random() * (maxY - margin);
-
-  nao.style.position = 'fixed';
-  nao.style.left = `${x}px`;
-  nao.style.top = `${y}px`;
-  nao.style.zIndex = '100';
-}
-
-if (nao) {
-  nao.addEventListener('pointerenter', event => {
-    if (event.pointerType === 'mouse') {
-      moveNoButton();
+        if (star.y < -5) {
+          star.y = height + 5;
+          star.x = Math.random() * width;
+        }
+      }
     }
+  }
+
+  // =====================================
+  // DESENHAR FOTOGRAFIAS
+  // =====================================
+
+  function drawPhotos() {
+
+    for (const photo of photos) {
+
+      ctx.save();
+
+      ctx.globalAlpha = photo.opacity;
+
+      const img = photo.img;
+      const size = photo.size;
+
+      const crop = Math.min(img.width, img.height);
+      const sx = (img.width - crop) / 2;
+      const sy = (img.height - crop) / 2;
+
+      ctx.drawImage(
+        img,
+        sx, sy, crop, crop,
+        photo.x, photo.y, size, size
+      );
+
+      ctx.restore();
+
+      if (!reducedMotion) {
+        photo.y -= photo.speed;
+
+        if (photo.y + size < -10) {
+          photo.y = height + Math.random() * height;
+          photo.x = Math.random() *
+            Math.max(width - size, 1);
+        }
+      }
+    }
+  }
+
+  // =====================================
+  // ANIMAÇÃO
+  // =====================================
+
+  function animate() {
+
+    ctx.clearRect(0, 0, width, height);
+
+    drawStars();
+    drawPhotos();
+
+    if (!reducedMotion) {
+      requestAnimationFrame(animate);
+    }
+  }
+
+  // =====================================
+  // BOTÃO NÃO - FUGITIVO
+  // =====================================
+
+  const nao = document.getElementById('nao');
+
+  function moveNoButton() {
+
+    if (!nao) return;
+
+    const margin = 15;
+
+    const buttonWidth = nao.offsetWidth;
+    const buttonHeight = nao.offsetHeight;
+
+    // Calcula os limites reais da tela.
+    const maxX = Math.max(
+      margin,
+      window.innerWidth - buttonWidth - margin
+    );
+
+    const maxY = Math.max(
+      margin,
+      window.innerHeight - buttonHeight - margin
+    );
+
+    // Escolhe uma posição dentro da tela.
+    const x = Math.round(
+      margin + Math.random() * (maxX - margin)
+    );
+
+    const y = Math.round(
+      margin + Math.random() * (maxY - margin)
+    );
+
+    nao.style.position = 'fixed';
+    nao.style.left = `${x}px`;
+    nao.style.top = `${y}px`;
+    nao.style.zIndex = '100';
+    nao.style.margin = '0';
+  }
+
+  if (nao) {
+
+    // Computador: foge quando o mouse se aproxima.
+    nao.addEventListener('pointerenter', event => {
+
+      if (event.pointerType === 'mouse') {
+        moveNoButton();
+      }
+
+    });
+
+    // Celular: foge quando a pessoa tenta tocar.
+    nao.addEventListener('touchstart', event => {
+
+      event.preventDefault();
+      moveNoButton();
+
+    }, { passive: false });
+
+    // Evita que o clique consiga selecionar o Não.
+    nao.addEventListener('click', event => {
+
+      event.preventDefault();
+      moveNoButton();
+
+    });
+
+  }
+
+  // =====================================
+  // BOTÃO SIM - SURPRESA
+  // =====================================
+
+  const sim = document.getElementById('sim');
+
+  if (sim) {
+
+    sim.addEventListener('click', () => {
+
+      const canvaLink =
+        'https://www.canva.com/design/DAGzp_OjxMA/x55MeMC0iEudZRJdWMjkfg/view';
+
+      const opened = window.open(
+        canvaLink,
+        '_blank',
+        'noopener,noreferrer'
+      );
+
+      // Alternativa caso o navegador bloqueie a nova aba.
+      if (!opened) {
+        window.location.href = canvaLink;
+      }
+
+    });
+
+  }
+
+  // =====================================
+  // INICIAR TUDO
+  // =====================================
+
+  Promise.all(
+    imageSources.map(loadImage)
+  ).then(images => {
+
+    preparePhotos(images);
+    animate();
+
   });
 
-  nao.addEventListener('touchstart', event => {
-    event.preventDefault();
-    moveNoButton();
-  }, { passive: false });
-
-  nao.addEventListener('click', event => {
-    event.preventDefault();
-    moveNoButton();
-  });
-}
-
-
-/* FOOTER */
-.footer {
-  margin-top: 45px;
-  font-size: 11px;
-  letter-spacing: 1px;
-  color: #c6a2d8;
-}
-
-/* ANIMATIONS */
-@keyframes glow {
-  from {
-    text-shadow:
-      0 0 10px #ffb3ff,
-      0 0 20px #e05cff;
-  }
-
-  to {
-    text-shadow:
-      0 0 20px #ffd4ff,
-      0 0 45px #d000ff,
-      0 0 70px #9000ff;
-  }
-}
-
-.fade-in {
-  opacity: 0;
-  transform: translateY(18px);
-  animation: fadeIn 1.2s ease forwards;
-}
-
-.delay-1 {
-  animation-delay: 0.4s;
-}
-
-.delay-2 {
-  animation-delay: 0.8s;
-}
-
-.delay-3 {
-  animation-delay: 1.2s;
-}
-
-.delay-4 {
-  animation-delay: 1.6s;
-}
-
-@keyframes fadeIn {
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* MOBILE */
-@media (max-width: 480px) {
-  body {
-    padding: 22px 17px;
-  }
-
-  .decoration {
-    font-size: 9px;
-    letter-spacing: 3px;
-  }
-
-  .divider {
-    margin: 18px auto;
-  }
-
-  .divider span {
-    width: 45px;
-  }
-
-  h2 {
-    margin-top: 28px;
-  }
-
-  .button-container {
-    gap: 13px;
-  }
-
-  .button {
-    padding: 12px 25px;
-    font-size: 14px;
-  }
-
-  .footer {
-    margin-top: 35px;
-  }
-}
-
-/* REDUZ MOVIMENTO PARA QUEM PREFERIR */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-}
+});
