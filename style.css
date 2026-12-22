@@ -1,145 +1,298 @@
-/* Reset */
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
 
-/* Corpo da página */
-body {
-  height: 100vh;
-  font-family: 'Poppins', sans-serif;
-  background: radial-gradient(circle at bottom right, #6128a1, #1a002c 80%);
-  color: white;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-  overflow: hidden;
-  position: relative;
-}
+document.addEventListener('DOMContentLoaded', () => {
 
-/* Fundo de estrelas */
-#stars {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 0;
-}
+  // =====================================
+  // CONFIGURAÇÕES
+  // =====================================
 
-/* Conteúdo central */
-.content {
-  position: relative;
-  z-index: 1;
-  max-width: 90%;
-}
+  const canvas = document.getElementById('stars');
+  const ctx = canvas.getContext('2d');
 
-/* Títulos com brilho */
-h1 {
-  font-family: 'Dancing Script', cursive;
-  font-size: 16px;
-  font-weight: 400;
-  margin-bottom: 10px;
-  color: #f6d0ff;
-  text-transform: uppercase;
-  letter-spacing: 2px;
-  text-shadow:
-    0 0 10px #ffb3ff,
-    0 0 20px #e05cff,
-    0 0 40px #b300ff,
-    0 0 80px #a000ff,
-    0 0 120px #7000ff,
-    0 0 200px #5000ff;
-  animation: glow 2.5s ease-in-out infinite alternate, flicker 3s infinite;
-}
+  if (!ctx) return;
 
-/* Animações */
-@keyframes glow {
-  0% { text-shadow: 0 0 8px #ffb3ff, 0 0 16px #e05cff, 0 0 32px #b300ff; }
-  100% { text-shadow: 0 0 15px #ffd4ff, 0 0 30px #f780ff, 0 0 60px #d000ff; }
-}
+  let width = 0;
+  let height = 0;
+  let stars = [];
+  let photos = [];
+  let animationFrame;
 
-@keyframes flicker {
-  0%,19%,21%,23%,25%,54%,56%,100% { opacity: 1; }
-  20%,24%,55% { opacity: 0.6; }
-}
+  const imageSources = [
+    'Img1.jpg',
+    'Img2.jpg',
+    'Img3.jpg',
+    'Img4.jpg',
+    'Img5.jpg',
+    'Img6.jpg',
+    'Img7.jpg',
+    'Img8.jpg',
+    'Img9.jpg',
+    'Img10.jpg'
+  ];
 
-.fade-in {
-  opacity: 0;
-  transform: translateY(20px);
-  animation: fadeIn 2s forwards;
-}
+  // =====================================
+  // REDIMENSIONAMENTO
+  // =====================================
 
-.fade-in.delay {
-  animation-delay: 1.5s;
-}
+  function resize() {
+    width = canvas.width = window.innerWidth;
+    height = canvas.height = window.innerHeight;
 
-@keyframes fadeIn {
-  to {
-    opacity: 1;
-    transform: translateY(0);
+    const amount = Math.min(
+      140,
+      Math.max(55, Math.floor(width / 7))
+    );
+
+    stars = Array.from({ length: amount }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      size: Math.random() * 1.8 + 0.3,
+      speed: Math.random() * 0.35 + 0.08,
+      alpha: Math.random()
+    }));
   }
-}
 
-/* Botões */
-.button-container {
-  margin-top: 40px;
-  display: flex;
-  gap: 20px;
-  justify-content: center;
-}
+  window.addEventListener('resize', resize);
+  resize();
 
-.button {
-  background: linear-gradient(135deg, #ff80dc, #b24fff);
-  border: none;
-  padding: 12px 30px;
-  border-radius: 30px;
-  color: white;
-  font-size: 1em;
-  cursor: pointer;
-  transition: 0.3s ease;
-  box-shadow: 0 0 15px rgba(255, 150, 255, 0.3);
-}
+  // =====================================
+  // CARREGAMENTO DAS FOTOGRAFIAS
+  // =====================================
 
-.button:hover {
-  transform: scale(1.1);
-  box-shadow: 0 0 25px rgba(255, 160, 255, 0.5);
-}
+  function loadImage(src) {
+    return new Promise(resolve => {
+      const img = new Image();
 
-/* --- Correção das imagens flutuantes --- */
-img {
-  position: absolute;
-  border-radius: 10px;
-  width: 110px;        /* tamanho padrão das imagens */
-  height: 110px;
-  object-fit: cover;   /* preenche sem deformar */
-  object-position: center; /* centraliza o corte */
-  box-shadow: 0 0 15px rgba(255, 200, 255, 0.3);
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
 
-/* Efeito suave ao passar o mouse */
-img:hover {
-  transform: scale(1.1);
-  box-shadow: 0 0 25px rgba(255, 200, 255, 0.6);
-}
+      img.src = src;
+    });
+  }
 
-/* Caso alguma imagem precise mostrar tudo (sem cortar nada),
-   adicione a classe "contain" nela no HTML:
-   <img src="..." class="contain"> */
-.contain {
-  object-fit: contain;
-  background-color: rgba(255,255,255,0.05);
-}
-/* Fundo animado do canvas */
-#stars {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  z-index: -1; /* fica atrás de tudo */
-  background: radial-gradient(circle at bottom right, #6128a1, #1a002c 80%);
-}
+  function preparePhotos(images) {
+    images.filter(Boolean).forEach(img => {
+
+      const size = Math.min(
+        window.innerWidth < 600 ? 85 : 125,
+        75 + Math.random() * 45
+      );
+
+      photos.push({
+        img,
+        x: Math.random() * Math.max(width - size, 1),
+        y: Math.random() * height * 2,
+        size,
+        speed: 0.18 + Math.random() * 0.35,
+        opacity: 0.24 + Math.random() * 0.13
+      });
+
+    });
+  }
+
+  // =====================================
+  // ESTRELAS
+  // =====================================
+
+  function drawStars() {
+
+    const gradient = ctx.createLinearGradient(
+      0, 0, width, height
+    );
+
+    gradient.addColorStop(0, '#3a006a');
+    gradient.addColorStop(1, '#140028');
+
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, width, height);
+
+    for (const star of stars) {
+
+      star.alpha = 0.25 + 0.75 *
+        Math.abs(Math.sin(Date.now() * 0.001 + star.x));
+
+      ctx.beginPath();
+
+      ctx.arc(
+        star.x,
+        star.y,
+        star.size,
+        0,
+        Math.PI * 2
+      );
+
+      ctx.fillStyle =
+        `rgba(255,255,255,${star.alpha})`;
+
+      ctx.shadowBlur = 8;
+      ctx.shadowColor = '#e9b8ff';
+
+      ctx.fill();
+
+      ctx.shadowBlur = 0;
+
+      star.y -= star.speed;
+
+      if (star.y < -5) {
+        star.y = height + 5;
+        star.x = Math.random() * width;
+      }
+    }
+  }
+
+  // =====================================
+  // FOTOGRAFIAS FLUTUANTES
+  // =====================================
+
+  function drawPhotos() {
+
+    for (const photo of photos) {
+
+      ctx.save();
+
+      ctx.globalAlpha = photo.opacity;
+
+      const img = photo.img;
+      const size = photo.size;
+
+      // Recorte quadrado sem deformar a fotografia
+      const crop = Math.min(img.width, img.height);
+      const sx = (img.width - crop) / 2;
+      const sy = (img.height - crop) / 2;
+
+      ctx.drawImage(
+        img,
+        sx, sy, crop, crop,
+        photo.x, photo.y, size, size
+      );
+
+      ctx.restore();
+
+      photo.y -= photo.speed;
+
+      if (photo.y + size < -10) {
+        photo.y = height + Math.random() * height;
+        photo.x = Math.random() * Math.max(width - size, 1);
+      }
+    }
+  }
+
+  // =====================================
+  // ANIMAÇÃO PRINCIPAL
+  // =====================================
+
+  const reducedMotion = window.matchMedia(
+    '(prefers-reduced-motion: reduce)'
+  ).matches;
+
+  function animate() {
+
+    ctx.clearRect(0, 0, width, height);
+
+    drawStars();
+    drawPhotos();
+
+    if (!reducedMotion) {
+      animationFrame = requestAnimationFrame(animate);
+    }
+  }
+
+  // =====================================
+  // BOTÃO NÃO
+  // =====================================
+
+  const nao = document.getElementById('nao');
+
+  function moveNoButton() {
+
+    const buttonWidth = nao.offsetWidth;
+    const buttonHeight = nao.offsetHeight;
+
+    const margin = 15;
+
+    const maxX = Math.max(
+      margin,
+      window.innerWidth - buttonWidth - margin
+    );
+
+    const maxY = Math.max(
+      margin,
+      window.innerHeight - buttonHeight - margin
+    );
+
+    const x = margin + Math.random() * (maxX - margin);
+    const y = margin + Math.random() * (maxY - margin);
+
+    nao.style.position = 'fixed';
+    nao.style.left = `${x}px`;
+    nao.style.top = `${y}px`;
+    nao.style.zIndex = '10';
+  }
+
+  if (nao) {
+
+    nao.addEventListener('pointerenter', event => {
+      if (event.pointerType === 'mouse') {
+        moveNoButton();
+      }
+    });
+
+    nao.addEventListener('touchstart', event => {
+      event.preventDefault();
+      moveNoButton();
+    }, { passive: false });
+
+    nao.addEventListener('click', event => {
+      event.preventDefault();
+      moveNoButton();
+    });
+
+  }
+
+  // =====================================
+  // BOTÃO SIM
+  // =====================================
+
+  const sim = document.getElementById('sim');
+
+  if (sim) {
+
+    sim.addEventListener('click', () => {
+
+      sim.disabled = true;
+      sim.textContent = 'Preparando sua surpresa... 💜';
+
+      const canvaLink =
+        'https://www.canva.com/design/DAGzp_OjxMA/x55MeMC0iEudZRJdWMjkfg/view';
+
+      const opened = window.open(
+        canvaLink,
+        '_blank',
+        'noopener,noreferrer'
+      );
+
+      if (!opened) {
+        window.location.href = canvaLink;
+      }
+
+      sim.disabled = false;
+      sim.textContent = 'Sim 💜';
+
+    });
+
+  }
+
+  // =====================================
+  // INICIAR FOTOGRAFIAS E ANIMAÇÃO
+  // =====================================
+
+  Promise.all(
+    imageSources.map(loadImage)
+  ).then(images => {
+
+    preparePhotos(images);
+
+    animate();
+
+  });
+
+});
