@@ -286,9 +286,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     sim.addEventListener('click', () => {
 
-      const canvaLink =
-        'https://www.canva.com/design/DAGzp_OjxMA/x55MeMC0iEudZRJdWMjkfg/view';
-
+      const canvaLink = 'https://canva.link/wv0ewt6yonkqygi';
+      
       const opened = window.open(
         canvaLink,
         '_blank',
