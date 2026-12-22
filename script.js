@@ -183,11 +183,58 @@ h2 {
   box-shadow: 0 0 30px rgba(255, 128, 220, 0.7);
 }
 
-/* NO */
-.no {
-  background: linear-gradient(135deg, #74428c, #51246d);
-  box-shadow: 0 0 15px rgba(180, 79, 255, 0.2);
+
+// =====================================
+// BOTÃO NÃO - VERSÃO CORRIGIDA
+// =====================================
+
+const nao = document.getElementById('nao');
+
+function moveNoButton() {
+  if (!nao) return;
+
+  const margin = 15;
+
+  const buttonWidth = nao.offsetWidth;
+  const buttonHeight = nao.offsetHeight;
+
+  const maxX = Math.max(
+    margin,
+    window.innerWidth - buttonWidth - margin
+  );
+
+  const maxY = Math.max(
+    margin,
+    window.innerHeight - buttonHeight - margin
+  );
+
+  const x = margin + Math.random() * (maxX - margin);
+  const y = margin + Math.random() * (maxY - margin);
+
+  nao.style.position = 'fixed';
+  nao.style.left = `${x}px`;
+  nao.style.top = `${y}px`;
+  nao.style.zIndex = '100';
 }
+
+if (nao) {
+  nao.addEventListener('pointerenter', event => {
+    if (event.pointerType === 'mouse') {
+      moveNoButton();
+    }
+  });
+
+  nao.addEventListener('touchstart', event => {
+    event.preventDefault();
+    moveNoButton();
+  }, { passive: false });
+
+  nao.addEventListener('click', event => {
+    event.preventDefault();
+    moveNoButton();
+  });
+}
+
 
 /* FOOTER */
 .footer {
