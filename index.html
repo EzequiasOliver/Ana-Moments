@@ -1,41 +1,77 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#1a002c">
-  <meta name="description" content="Uma mensagem especial de Natal para Ana.">
+  <meta name="description" content="Uma surpresa especial de Ano Novo para Ana.">
 
-  <title>Feliz Natal, Ana!</title>
+  <title>Feliz Ano Novo, Ana! 💜</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Dancing+Script&family=Poppins:wght@400;500;600&display=swap"
-    rel="stylesheet"
-  >
-  <link rel="stylesheet" href="style.css">
 
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
 </head>
 
 <body>
+
   <canvas id="stars" aria-hidden="true"></canvas>
 
   <main class="content">
-    <h1 class="fade-in">Feliz Natal, Ana!</h1>
 
-    <p class="fade-in message">
+    <div class="decoration fade-in">
+      ✨ UM NOVO CAPÍTULO ✨
+    </div>
+
+    <h1 class="fade-in">
+      Feliz Ano Novo,
+      <span>Ana!</span>
+    </h1>
+
+    <div class="divider fade-in delay-1">
+      <span></span>
+      💜
+      <span></span>
+    </div>
+
+    <p class="message fade-in delay-2">
       Da vida, você não leva coisas; leva lembranças, momentos e sentimentos
-      que marcam o coração. Que os dias que estão por vir sejam alegres e marcantes.
+      que marcam o coração.
+
+      Que este novo ano traga sorrisos, conquistas e momentos especiais.
+      E que possamos criar muitas lembranças bonitas juntos.
     </p>
 
-    <h2 class="fade-in delay">Está pronta?</h2>
+    <h2 class="fade-in delay-3">
+      Preparei uma surpresa para você...
+    </h2>
 
-    <div class="button-container">
-      <button class="button" id="sim" type="button">Sim 💜</button>
-      <button class="button" id="nao" type="button">Não 😅</button>
+    <p class="subtitle fade-in delay-3">
+      Está pronta para descobrir?
+    </p>
+
+    <div class="button-container fade-in delay-4">
+
+      <button class="button yes" id="sim" type="button">
+        Sim 💜
+      </button>
+
+      <button class="button no" id="nao" type="button">
+        Não 😅
+      </button>
+
     </div>
+
+    <p class="footer fade-in delay-4">
+      Feito com carinho, especialmente para você.
+    </p>
+
   </main>
+
 </body>
 </html>
